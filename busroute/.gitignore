@@ -1,0 +1,5 @@
+/build/
+/graph_tests.exe
+/network_tests.exe
+__pycache__/
+*.py[cod]

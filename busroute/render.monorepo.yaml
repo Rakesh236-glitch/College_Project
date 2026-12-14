@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: bus-route-finder
+    runtime: docker
+    plan: 0.5c-512mb
+    rootDir: busroute
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: BUSROUTE_PUBLIC
+        value: "true"
+      - key: BUSROUTE_HOST
+        value: 0.0.0.0
+      - key: BUSROUTE_DATA_FILE
+        value: /var/data/routes.txt
+      - key: ADMIN_TOKEN
+        generateValue: true
+    disk:
+      name: bus-route-data
+      mountPath: /var/data
+      sizeGB: 1

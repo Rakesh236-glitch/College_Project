@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Bus Route Finder</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Bus Route Finder home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 17.5V6.8C5 5.25 6.25 4 7.8 4h8.4C17.75 4 19 5.25 19 6.8v10.7" />
+            <path d="M5 12h14M8 17.5h8M8 20h.01M16 20h.01M8 8h8" />
+          </svg>
+        </span>
+        <span class="brand-name">route<span>line</span></span>
+      </a>
+      <div class="local-status"><span class="status-dot"></span> <span id="service-status">ROUTE PLANNER</span></div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow"><span>01</span> YOUR CITY, CONNECTED</p>
+        <h1>Make the journey<br>part of the <span>plan.</span></h1>
+        <p class="intro-copy">Find a route that fits your trip. Choose your cities, set a preference, and we’ll plan each leg.</p>
+      </section>
+
+      <section id="admin-auth-panel" class="admin-auth-panel" aria-label="Network administrator access" hidden>
+        <form id="admin-auth-form">
+          <label for="admin-token">Administrator token</label>
+          <div class="admin-auth-controls">
+            <input id="admin-token" type="password" autocomplete="current-password" required>
+            <button id="admin-auth-submit" class="small-button" type="submit">Unlock editing</button>
+            <button id="admin-auth-clear" class="small-button" type="button" hidden>Lock editing</button>
+          </div>
+          <p id="admin-auth-status" role="status">Editing is restricted to the network administrator.</p>
+        </form>
+      </section>
+
+      <div id="page-error" class="page-error" role="alert" hidden></div>
+
+      <section class="planner-layout" aria-label="Bus route planner">
+        <form id="route-form" class="planner-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">PLAN YOUR TRIP</p>
+              <h2>Where to?</h2>
+            </div>
+            <span class="route-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="6" cy="18" r="2.5"></circle>
+                <circle cx="18" cy="6" r="2.5"></circle>
+                <path d="M8.5 18h3a3 3 0 0 0 3-3v-6a3 3 0 0 1 3-3"></path>
+              </svg>
+            </span>
+          </div>
+
+          <div class="field-stack">
+            <label class="field-label" for="origin">FROM</label>
+            <div class="select-wrap">
+              <span class="field-marker origin-marker" aria-hidden="true"></span>
+              <select id="origin" name="origin" required disabled>
+                <option value="">Loading cities…</option>
+              </select>
+            </div>
+
+            <div class="route-connector">
+              <span></span>
+              <button id="swap-cities" class="swap-button" type="button" aria-label="Swap starting city and destination" title="Swap cities" disabled>
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 6h10m0 0-3-3m3 3-3 3M15 14H5m0 0 3 3m-3-3 3-3" />
+                </svg>
+              </button>
+            </div>
+
+            <label class="field-label" for="destination">TO</label>
+            <div class="select-wrap">
+              <span class="field-marker destination-marker" aria-hidden="true"></span>
+              <select id="destination" name="destination" required disabled>
+                <option value="">Loading cities…</option>
+              </select>
+            </div>
+
+            <label class="field-label preference-label" for="preference">OPTIMIZE FOR</label>
+            <div class="select-wrap preference-wrap">
+              <select id="preference" name="preference">
+                <option value="distance">Shortest distance</option>
+                <option value="stops">Fewest stops</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="find-route" class="submit-button" type="submit" disabled>
+            <span>Find my route</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </button>
+          <p class="form-note">Routes use the project’s C++ engine. Distances use project-defined units.</p>
+        </form>
+
+        <section id="result-panel" class="result-card" aria-live="polite" aria-label="Route results">
+          <div id="empty-state" class="empty-state">
+            <div class="empty-art" aria-hidden="true">
+              <span class="art-point point-one"></span>
+              <span class="art-point point-two"></span>
+              <span class="art-route"></span>
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M18 45V21.5A5.5 5.5 0 0 1 23.5 16h17a5.5 5.5 0 0 1 5.5 5.5V45" />
+                <path d="M18 31h28M24 45h16M25 51h.01M39 51h.01M25 24h14" />
+                <circle cx="23" cy="44" r="3" />
+                <circle cx="41" cy="44" r="3" />
+              </svg>
+            </div>
+            <p class="eyebrow">READY WHEN YOU ARE</p>
+            <h2>Your route starts here.</h2>
+            <p>Pick a starting point and destination to see the best way to get there.</p>
+          </div>
+
+          <div id="loading-state" class="loading-state" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Finding your best route…</p>
+          </div>
+
+          <div id="route-result" class="route-result" hidden>
+            <div class="result-topline">
+              <p id="route-heading" class="eyebrow">YOUR SHORTEST ROUTE</p>
+              <span id="route-stop-count" class="stop-count"></span>
+            </div>
+            <div class="trip-heading">
+              <div>
+                <p id="route-summary" class="trip-summary"></p>
+                <h2 id="route-title"></h2>
+              </div>
+              <div class="distance-box">
+                <span class="distance-label">DISTANCE</span>
+                <strong id="route-distance"></strong>
+                <span id="distance-unit" class="distance-unit">project units</span>
+              </div>
+            </div>
+            <div class="itinerary-heading">
+              <span>YOUR ITINERARY</span>
+              <span id="route-leg-count"></span>
+            </div>
+            <ol id="route-path" class="route-path"></ol>
+          </div>
+
+          <div id="no-route" class="no-route" hidden>
+            <span class="no-route-icon" aria-hidden="true">!</span>
+            <p class="eyebrow">NO CONNECTION FOUND</p>
+            <h2>These cities aren’t connected yet.</h2>
+            <p id="no-route-message"></p>
+          </div>
+        </section>
+      </section>
+
+      <details class="management-panel">
+        <summary>
+          <span>
+            <span class="eyebrow">NETWORK SETTINGS</span>
+            <strong>Manage cities &amp; routes</strong>
+          </span>
+          <span class="manage-toggle" aria-hidden="true">+</span>
+        </summary>
+        <p class="management-intro">Changes are saved to the shared network file. Remove routes before deleting a connected city.</p>
+        <div id="manage-message" class="manage-message" role="status" hidden></div>
+        <div class="management-grid">
+          <form id="city-form" class="management-card">
+            <p class="eyebrow">CITIES</p>
+            <h2>Add a city</h2>
+            <label class="manage-label" for="new-city-name">City name</label>
+            <div class="manage-inline-form">
+              <input id="new-city-name" name="name" maxlength="80" placeholder="e.g. Dehradun" required>
+              <button class="small-button" type="submit">Add city</button>
+            </div>
+            <ul id="city-admin-list" class="admin-list"></ul>
+          </form>
+
+          <form id="route-admin-form" class="management-card">
+            <p class="eyebrow">CONNECTIONS</p>
+            <h2>Add a route</h2>
+            <div class="manage-fields">
+              <label class="manage-label" for="route-from">From
+                <select id="route-from" required disabled></select>
+              </label>
+              <label class="manage-label" for="route-to">To
+                <select id="route-to" required disabled></select>
+              </label>
+              <label class="manage-label" for="route-distance-input">Distance (project units)
+                <input id="route-distance-input" name="distance" type="number" min="0" step="1" required>
+              </label>
+            </div>
+            <button class="small-button" type="submit">Add connection</button>
+            <ul id="route-admin-list" class="admin-list route-admin-list"></ul>
+          </form>
+        </div>
+      </details>
+    </main>
+
+    <footer class="footer">
+      <span>ROUTELINE <span class="footer-separator">/</span> BUS ROUTE FINDER</span>
+      <span>Clear routes. Better journeys.</span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+CITY	Delhi
+CITY	Noida
+CITY	Ghaziabad
+CITY	Meerut
+CITY	Haridwar
+ROUTE	0	1	4
+ROUTE	1	2	3
+ROUTE	2	3	2
+ROUTE	3	4	5
+ROUTE	0	2	10

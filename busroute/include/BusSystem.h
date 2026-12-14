@@ -1,25 +1,37 @@
 #pragma once
+
 #include "Graph.h"
-#include <vector>
 #include <string>
-using namespace std;
+#include <vector>
 
 class BusSystem {
     Graph g;
-    vector<string> city;
+    std::vector<std::string> city;
 
 public:
-    BusSystem(int n);
+    explicit BusSystem(int n);
 
-    void setCity(int idx, string name);
+    void setCity(int idx, const std::string& name);
 
     void addRoute(int u, int v, int d);
 
-    void loadRoutes(string file);
+    bool loadRoutes(const std::string& file);
 
-    void findRoute(int src, int dest);
+    bool loadNetwork(const std::string& file);
 
-    void showCities();
+    RouteResult shortestRoute(
+        int src,
+        int dest,
+        RoutePreference preference = RoutePreference::ShortestDistance) const;
 
-    int getCityIndex(string name);
+    void findRoute(
+        int src,
+        int dest,
+        RoutePreference preference = RoutePreference::ShortestDistance);
+
+    void showCities() const;
+
+    int getCityIndex(const std::string& name) const;
+
+    const std::vector<std::string>& getCities() const;
 };

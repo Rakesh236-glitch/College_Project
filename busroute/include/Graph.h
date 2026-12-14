@@ -1,19 +1,33 @@
 #pragma once
+
+#include <cstddef>
 #include <vector>
-#include <string>
-using namespace std;
 
 struct Edge {
     int v;
     int distance;
 };
 
+struct RouteResult {
+    std::vector<int> path;
+    std::vector<long long> legDistances;
+    long long totalDistance = 0;
+    bool reachable = false;
+};
+
+enum class RoutePreference {
+    ShortestDistance,
+    FewestStops
+};
+
 class Graph {
-    int n;
-    vector<vector<Edge>> adj;
+    std::vector<std::vector<Edge>> adj;
 
 public:
-    Graph(int n);
+    explicit Graph(int n);
     void addEdge(int u, int v, int d);
-    vector<int> shortestPath(int src, int dest);
+    RouteResult shortestPath(
+        int src,
+        int dest,
+        RoutePreference preference = RoutePreference::ShortestDistance) const;
 };

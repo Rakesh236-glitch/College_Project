@@ -1,5 +1,7 @@
 #include "../include/DSU.h"
 
+#include <algorithm>
+
 DSU::DSU(int n) {
     parent.resize(n);
     rank.resize(n, 0);
